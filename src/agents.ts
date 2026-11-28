@@ -1,5 +1,5 @@
 import { generate } from "./llm.js";
-import { parseJson, prompt, slugify, stripFences } from "./util.js";
+import { extractHtml, parseJson, prompt, slugify } from "./util.js";
 import type { BuildFeedback, Review, Spec, Timed } from "./types.js";
 
 /**
@@ -32,7 +32,7 @@ export async function build(spec: Spec, feedback?: BuildFeedback): Promise<Timed
       feedback.issues.map((i) => `- ${i}`).join("\n");
   }
   const r = await generate({ tag: "builder", system: prompt("builder"), user, temperature: 0.7 });
-  return { value: stripFences(r.text), ms: r.ms, tokens: r.tokens };
+  return { value: extractHtml(r.text), ms: r.ms, tokens: r.tokens };
 }
 
 export async function review(spec: Spec, html: string): Promise<Timed<Review>> {
